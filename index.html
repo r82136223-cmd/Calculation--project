@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌈 Scientific Calculator with Themes</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      transition: background 0.3s ease;
+      padding: 10px;
+    }
+    
+    /* Theme Classes */
+    body.theme-purple {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    body.theme-blue {
+      background: linear-gradient(135deg, #2193b0 0%, #6dd5ed 100%);
+    }
+    body.theme-green {
+      background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    }
+    body.theme-orange {
+      background: linear-gradient(135deg, #f12711 0%, #f5af19 100%);
+    }
+    body.theme-dark {
+      background: linear-gradient(135deg, #141e30 0%, #243b55 100%);
+    }
+    
+    .calculator {
+      width: 380px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 30px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      padding: 20px;
+      transition: all 0.3s ease;
+    }
+    
+    /* Theme-based calculator colors */
+    .theme-purple .calculator { background: rgba(255,255,255,0.95); }
+    .theme-blue .calculator { background: rgba(255,255,255,0.95); }
+    .theme-green .calculator { background: rgba(255,255,255,0.95); }
+    .theme-orange .calculator { background: rgba(255,255,255,0.95); }
+    .theme-dark .calculator { background: rgba(30,30,40,0.95); }
+    
+    .theme-dark .display {
+      background: #1e1e2a;
+      color: #fff;
+    }
+    
+    .theme-dark .history {
+      color: #aaa;
+    }
+    
+    .theme-dark button:not(.operator):not(.scientific):not(.theme-btn) {
+      background: #2d2d3a;
+      color: #fff;
+    }
+    
+    .theme-dark button:not(.operator):not(.scientific):not(.theme-btn):hover {
+      background: #3d3d4a;
+    }
+    
+    .theme-selector {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    
+    .theme-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid white;
+      cursor: pointer;
+      transition: transform 0.2s;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+    
+    .theme-btn:hover {
+      transform: scale(1.1);
+    }
+    
+    .theme-btn.purple { background: linear-gradient(135deg, #667eea, #764ba2); }
+    .theme-btn.blue { background: linear-gradient(135deg, #2193b0, #6dd5ed); }
+    .theme-btn.green { background: linear-gradient(135deg, #11998e, #38ef7d); }
+    .theme-btn.orange { background: linear-gradient(135deg, #f12711, #f5af19); }
+    .theme-btn.dark { background: linear-gradient(135deg, #141e30, #243b55); }
+    
+    .display-container {
+      background: #f8f9fa;
+      border-radius: 20px;
+      padding: 15px;
+      margin-bottom: 15px;
+    }
+    
+    .history {
+      font-size: 1rem;
+      color: #666;
+      text-align: right;
+      min-height: 25px;
+      font-family: monospace;
+      border-bottom: 1px dashed #ddd;
+      padding-bottom: 5px;
+      margin-bottom: 5px;
+    }
+    
+    .display {
+      font-size: 2.5rem;
+      text-align: right;
+      font-family: monospace;
+      min-height: 70px;
+      word-wrap: break-word;
+      background: transparent;
+      border: none;
+      width: 100%;
+      outline: none;
+    }
+    
+    .mode-switch {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    
+    .mode-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.2s;
+    }
+    
+    .mode-btn.basic {
+      background: #4a90e2;
+      color: white;
+    }
+    
+    .mode-btn.scientific {
+      background: #e24a4a;
+      color: white;
+    }
+    
+    .mode-btn:hover {
+      opacity: 0.8;
+    }
+    
+    .buttons {
+      display: grid;
+      gap: 10px;
+    }
+    
+    .basic-mode {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    
+    .scientific-mode {
+      grid-template-columns: repeat(5, 1fr);
+    }
+    
+    button {
+      padding: 15px 5px;
+      font-size: 1.2rem;
+      border: none;
+      border-radius: 15px;
+      cursor: pointer;
+      background: #f0f0f0;
+      transition: all 0.2s;
+      font-weight: 500;
+    }
+    
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    .operator {
+      background: #ff9f1c;
+      color: white;
+    }
+    
+    .scientific {
+      background: #6c5ce7;
+      color: white;
+      font-size: 1rem;
+    }
+    
+    .equals {
+      background: #00b894;
+      color: white;
+    }
+    
+    .clear {
+      background: #d63031;
+      color: white;
+    }
+    
+    .zero {
+      grid-column: span 2;
+    }
+    
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body class="theme-purple">
+  <div class="calculator">
+    <!-- Theme Selector -->
+    <div class="theme-selector">
+      <div class="theme-btn purple" onclick="changeTheme('purple')"></div>
+      <div class="theme-btn blue" onclick="changeTheme('blue')"></div>
+      <div class="theme-btn green" onclick="changeTheme('green')"></div>
+      <div class="theme-btn orange" onclick="changeTheme('orange')"></div>
+      <div class="theme-btn dark" onclick="changeTheme('dark')"></div>
+    </div>
+    
+    <!-- Display -->
+    <div class="display-container">
+      <div class="history" id="history"></div>
+      <input type="text" class="display" id="display" value="0" readonly>
+    </div>
+    
+    <!-- Mode Switch -->
+    <div class="mode-switch">
+      <button class="mode-btn basic" onclick="switchMode('basic')">Basic</button>
+      <button class="mode-btn scientific" onclick="switchMode('scientific')">Scientific</button>
+    </div>
+    
+    <!-- Basic Mode Buttons -->
+    <div class="buttons basic-mode" id="basic-mode">
+      <button class="clear" onclick="clearDisplay()">C</button>
+      <button onclick="backspace()">⌫</button>
+      <button onclick="appendToDisplay('%')">%</button>
+      <button class="operator" onclick="appendToDisplay('/')">÷</button>
+      
+      <button onclick="appendToDisplay('7')">7</button>
+      <button onclick="appendToDisplay('8')">8</button>
+      <button onclick="appendToDisplay('9')">9</button>
+      <button class="operator" onclick="appendToDisplay('*')">×</button>
+      
+      <button onclick="appendToDisplay('4')">4</button>
+      <button onclick="appendToDisplay('5')">5</button>
+      <button onclick="appendToDisplay('6')">6</button>
+      <button class="operator" onclick="appendToDisplay('-')">−</button>
+      
+      <button onclick="appendToDisplay('1')">1</button>
+      <button onclick="appendToDisplay('2')">2</button>
+      <button onclick="appendToDisplay('3')">3</button>
+      <button class="operator" onclick="appendToDisplay('+')">+</button>
+      
+      <button onclick="appendToDisplay('0')" class="zero">0</button>
+      <button onclick="appendToDisplay('.')">.</button>
+      <button class="equals" onclick="calculate()">=</button>
+    </div>
+    
+    <!-- Scientific Mode Buttons -->
+    <div class="buttons scientific-mode hidden" id="scientific-mode">
+      <!-- Row 1 -->
+      <button class="clear" onclick="clearDisplay()">C</button>
+      <button onclick="backspace()">⌫</button>
+      <button class="scientific" onclick="appendScientific('sin(')">sin</button>
+      <button class="scientific" onclick="appendScientific('cos(')">cos</button>
+      <button class="scientific" onclick="appendScientific('tan(')">tan</button>
+      
+      <!-- Row 2 -->
+      <button class="scientific" onclick="appendScientific('log(')">log</button>
+      <button class="scientific" onclick="appendScientific('ln(')">ln</button>
+      <button class="scientific" onclick="appendScientific('√(')">√</button>
+      <button class="scientific" onclick="appendScientific('^')">x^y</button>
+      <button class="scientific" onclick="appendScientific('π')">π</button>
+      
+      <!-- Row 3 -->
+      <button class="scientific" onclick="appendScientific('e')">e</button>
+      <button class="scientific" onclick="appendScientific('!')">n!</button>
+      <button onclick="appendToDisplay('7')">7</button>
+      <button onclick="appendToDisplay('8')">8</button>
+      <button onclick="appendToDisplay('9')">9</button>
+      
+      <!-- Row 4 -->
+      <button class="operator" onclick="appendToDisplay('/')">÷</button>
+      <button onclick="appendToDisplay('4')">4</button>
+      <button onclick="appendToDisplay('5')">5</button>
+      <button onclick="appendToDisplay('6')">6</button>
+      <button class="operator" onclick="appendToDisplay('*')">×</button>
+      
+      <!-- Row 5 -->
+      <button class="operator" onclick="appendToDisplay('-')">−</button>
+      <button onclick="appendToDisplay('1')">1</button>
+      <button onclick="appendToDisplay('2')">2</button>
+      <button onclick="appendToDisplay('3')">3</button>
+      <button class="operator" onclick="appendToDisplay('+')">+</button>
+      
+      <!-- Row 6 -->
+      <button onclick="appendToDisplay('0')" class="zero">0</button>
+      <button onclick="appendToDisplay('.')">.</button>
+      <button class="equals" onclick="calculate()">=</button>
+      <button class="scientific" onclick="appendToDisplay('(')">(</button>
+      <button class="scientific" onclick="appendToDisplay(')')">)</button>
+    </div>
+  </div>
+
+  <script>
+    let display = document.getElementById('display');
+    let history = document.getElementById('history');
+    let basicMode = document.getElementById('basic-mode');
+    let scientificMode = document.getElementById('scientific-mode');
+    
+    // Theme changer
+    function changeTheme(theme) {
+      document.body.className = 'theme-' + theme;
+    }
+    
+    // Mode switcher
+    function switchMode(mode) {
+      if (mode === 'basic') {
+        basicMode.classList.remove('hidden');
+        scientificMode.classList.add('hidden');
+      } else {
+        basicMode.classList.add('hidden');
+        scientificMode.classList.remove('hidden');
+      }
+    }
+    
+    // Append to display
+    function appendToDisplay(value) {
+      let currentText = display.value;
+      
+      if (value === '%') {
+        let num = parseFloat(currentText);
+        if (!isNaN(num)) {
+          display.value = num / 100;
+        }
+        return;
+      }
+      
+      if (currentText === '0' && value !== '.') {
+        display.value = value;
+      } else {
+        display.value += value;
+      }
+    }
+    
+    // Scientific functions append
+    function appendScientific(func) {
+      if (func === 'π') {
+        display.value = display.value === '0' ? Math.PI.toString() : display.value + Math.PI;
+      } else if (func === 'e') {
+        display.value = display.value === '0' ? Math.E.toString() : display.value + Math.E;
+      } else if (func === '^') {
+        display.value += '**';
+      } else {
+        display.value = display.value === '0' ? func : display.value + func;
+      }
+    }
+    
+    // Clear display
+    function clearDisplay() {
+      display.value = '0';
+      history.innerText = '';
+    }
+    
+    // Backspace
+    function backspace() {
+      display.value = display.value.slice(0, -1);
+      if (display.value === '') display.value = '0';
+    }
+    
+    // Calculate with scientific functions
+    function calculate() {
+      try {
+        let expression = display.value
+          .replace(/×/g, '*')
+          .replace(/÷/g, '/')
+          .replace(/√\(/g, 'Math.sqrt(')
+          .replace(/sin\(/g, 'Math.sin(')
+          .replace(/cos\(/g, 'Math.cos(')
+          .replace(/tan\(/g, 'Math.tan(')
+          .replace(/log\(/g, 'Math.log10(')
+          .replace(/ln\(/g, 'Math.log(')
+          .replace(/π/g, 'Math.PI')
+          .replace(/e/g, 'Math.E')
+          .replace(/!\)/g, ')'); // Will handle factorial separately
+        
+        // Handle factorial
+        if (expression.includes('!')) {
+          let parts = expression.split('!');
+          let num = parseFloat(parts[0]);
+          if (!isNaN(num)) {
+            let fact = 1;
+            for (let i = 2; i <= num; i++) fact *= i;
+            expression = fact + parts.slice(1).join('');
+          }
+        }
+        
+        history.innerText = display.value + ' =';
+        let result = eval(expression);
+        
+        // Round to avoid floating point issues
+        if (Math.abs(result) > 1e10) {
+          result = result.toExponential(6);
+        } else {
+          result = Math.round(result * 1e10) / 1e10;
+        }
+        
+        display.value = result;
+      } catch(error) {
+        display.value = 'Error';
+        setTimeout(clearDisplay, 1000);
+      }
+    }
+    
+    // Keyboard support
+    window.addEventListener('keydown', (e) => {
+      const key = e.key;
+      if (key >= '0' && key <= '9') appendToDisplay(key);
+      else if (key === '.') appendToDisplay('.');
+      else if (key === '+' || key === '-' || key === '*' || key === '/') appendToDisplay(key);
+      else if (key === 'Enter') calculate();
+      else if (key === 'Escape') clearDisplay();
+      else if (key === 'Backspace') backspace();
+      else if (key === '(' || key === ')') appendToDisplay(key);
+    });
+  </script>
+</body>
+</html>
